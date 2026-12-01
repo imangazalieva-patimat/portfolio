@@ -267,7 +267,7 @@
     'Проектирование и UX': 'Проектирование и UX',
     'Рабочий процесс': 'Рабочий процесс',
     'Инструменты': 'Инструменты',
-    'UI и дизайн-система': 'UI и Visual'
+    'UI и дизайн-система': 'UI и дизайн-система'
   };
 
   function initSkillsTabs() {
@@ -412,6 +412,82 @@
       covers.appendChild(copy);
     });
 
+    var viewer = inner.parentElement.querySelector('.gallery__viewer');
+
+    var mobileGallery = window.matchMedia('(max-width: 639px)');
+    var activePointer = null;
+    var resumeAfter = 0;
+
+    function pauseGalleryAutoplay() {
+      resumeAfter = Date.now() + 5000;
+    }
+
+    covers.addEventListener('pointerdown', function (event) {
+      activePointer = event.pointerId;
+      pauseGalleryAutoplay();
+    });
+
+    function releaseGalleryPointer(event) {
+      if (event.pointerId !== activePointer) return;
+      activePointer = null;
+      pauseGalleryAutoplay();
+    }
+
+    window.addEventListener('pointerup', releaseGalleryPointer);
+    window.addEventListener('pointercancel', releaseGalleryPointer);
+    covers.addEventListener('wheel', pauseGalleryAutoplay, { passive: true });
+    covers.addEventListener('keydown', pauseGalleryAutoplay);
+
+    function advanceMobileGallery() {
+      if (
+        !mobileGallery.matches || reducedMotion.matches || document.hidden ||
+        (viewer && viewer.open) || activePointer !== null || Date.now() < resumeAfter
+      ) return;
+
+      var current = covers.scrollLeft;
+      var end = covers.scrollWidth - covers.clientWidth;
+      if (end <= 2 || !cards.length) return;
+
+      if (current >= end - 2) {
+        covers.scrollLeft = 0;
+        return;
+      }
+
+      var origin = cards[0].offsetLeft;
+      var next = cards.find(function (card) {
+        return card.offsetLeft - origin > current + 2;
+      });
+      var target = next ? Math.min(next.offsetLeft - origin, end) : end;
+      covers.scrollTo({ left: target, behavior: 'smooth' });
+    }
+
+    if (viewer && typeof viewer.showModal === 'function') {
+      var viewerImage = viewer.querySelector('img');
+      var activeInspectButton;
+
+      cards.forEach(function (card) {
+        var image = card.querySelector('.gallery__image--preview') || card.querySelector('img');
+        var inspectButton = document.createElement('button');
+        inspectButton.type = 'button';
+        inspectButton.className = 'gallery__inspect';
+        inspectButton.setAttribute('aria-label', 'Увеличить: ' + image.alt);
+        inspectButton.setAttribute('aria-haspopup', 'dialog');
+        card.appendChild(inspectButton);
+
+        inspectButton.addEventListener('click', function () {
+          activeInspectButton = inspectButton;
+          viewerImage.src = image.currentSrc || image.src;
+          viewerImage.alt = image.alt;
+          viewer.showModal();
+        });
+      });
+
+      viewer.addEventListener('close', function () {
+        pauseGalleryAutoplay();
+        if (activeInspectButton) activeInspectButton.focus({ preventScroll: true });
+      });
+    }
+
     btn.addEventListener('click', function () {
       if (inner.classList.contains('is-open')) return;
 
@@ -429,11 +505,9 @@
       covers.setAttribute('tabindex', '-1');
       covers.focus({ preventScroll: true });
 
-      /* На телефоне движение уже запускает CSS */
-      if (
-        reducedMotion.matches ||
-        window.matchMedia('(max-width: 639px)').matches
-      ) return;
+      window.setInterval(advanceMobileGallery, 4000);
+
+      if (reducedMotion.matches || mobileGallery.matches) return;
 
       /* На компьютере карточки плавно собираются в сетку */
       cards.forEach(function (card, index) {

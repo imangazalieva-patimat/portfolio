@@ -30,7 +30,7 @@
   <link rel="preload" href="fonts/montserrat/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/style.css?v=20261130-5">
+  <link rel="stylesheet" href="css/style.css?v=20261201-17">
   <link rel="stylesheet" href="css/components.css">
   <!-- Микроразметка для поисковиков -->
   <script type="application/ld+json">
@@ -323,7 +323,7 @@
   <div class="gallery__inner">
     <div class="gallery__covers" id="gallery-covers">
 
-      <div class="gallery__photo gallery__photo--3">
+      <div class="gallery__photo gallery__photo--3" style="--gallery-image-fill: url(images/gallery/rail-cover.webp)">
         <img class="gallery__image--full" src="images/gallery/rail.webp"
              alt="Rail: бронирование билетов на поезд" loading="lazy">
         <img class="gallery__image--preview" src="images/gallery/rail-cover.webp"
@@ -331,7 +331,7 @@
              alt="Rail: бронирование билетов на поезд" loading="lazy">
       </div>
 
-      <div class="gallery__photo gallery__photo--1">
+      <div class="gallery__photo gallery__photo--1" style="--gallery-image-fill: url(images/gallery/charge-cover.webp)">
         <img class="gallery__image--full" src="images/gallery/charge.webp"
              alt="Приложение для зарядки электромобиля" loading="lazy">
         <img class="gallery__image--preview" src="images/gallery/charge-cover.webp"
@@ -339,17 +339,23 @@
              alt="Приложение для зарядки электромобиля" loading="lazy">
       </div>
 
-      <div class="gallery__photo">
-        <img src="images/gallery/medication-reminder.webp"
-             alt="Напоминание о приёме лекарств" loading="lazy">
+      <div class="gallery__photo" style="--gallery-image-fill: url(images/gallery/medication-reminder.webp)">
+        <picture>
+          <source media="(max-width: 639px)" srcset="images/gallery/medication-reminder.webp" width="1402" height="1122">
+          <img class="gallery__image--contain" src="images/gallery/medtech-reminder-vertical.webp" width="1152" height="2048"
+               alt="Напоминание о приёме лекарств" loading="lazy">
+        </picture>
       </div>
 
-      <div class="gallery__photo">
-        <img src="images/gallery/medication-history.webp" width="1152" height="2048"
-             alt="История приёма лекарств" loading="lazy">
+      <div class="gallery__photo" style="--gallery-image-fill: url(images/gallery/medication-history.webp)">
+        <picture>
+          <source media="(max-width: 639px)" srcset="images/gallery/medication-history.webp" width="1448" height="1086">
+          <img class="gallery__image--contain" src="images/gallery/medtech-history-vertical..webp" width="1152" height="2048"
+               alt="История приёма лекарств" loading="lazy">
+        </picture>
       </div>
 
-      <div class="gallery__photo gallery__photo--2">
+      <div class="gallery__photo gallery__photo--2" style="--gallery-image-fill: url(images/gallery/tempo-tasks%20-cover.webp)">
         <img class="gallery__image--full" src="images/gallery/temp-tasks.webp" width="1152" height="2048"
              alt="TEMPO: задачи на Apple Watch" loading="lazy">
         <img class="gallery__image--preview" src="images/gallery/tempo-tasks%20-cover.webp"
@@ -357,27 +363,30 @@
              alt="TEMPO: задачи на Apple Watch" loading="lazy">
       </div>
 
-      <div class="gallery__photo">
-        <img src="images/gallery/temp-focus.webp"
-             alt="TEMPO: режим фокусирования на Apple Watch" loading="lazy">
+      <div class="gallery__photo gallery__tempo-focus" style="--gallery-image-fill: url(images/gallery/tempo-focus.webp)">
+        <picture>
+          <source media="(max-width: 639px)" srcset="images/gallery/tempo-focus.webp" width="1536" height="1024">
+          <img src="images/gallery/temp-focus-vertical.webp" width="1152" height="2048"
+               alt="TEMPO: режим фокусирования на Apple Watch" loading="lazy">
+        </picture>
       </div>
 
-      <div class="gallery__photo gallery__photo--4">
+      <div class="gallery__photo gallery__photo--4" style="--gallery-image-fill: url(images/gallery/health-tracking.webp)">
         <img src="images/gallery/health-tracking.webp" width="2048" height="1536"
              alt="Приложения для отслеживания показателей здровья" loading="lazy">
       </div>
 
-      <div class="gallery__photo">
+      <div class="gallery__photo" style="--gallery-image-fill: url(images/gallery/ozon.webp)">
         <img src="images/gallery/ozon.webp"
              alt="Подарочные карты Ozon" loading="lazy">
       </div>
 
-      <div class="gallery__photo">
+      <div class="gallery__photo" style="--gallery-image-fill: url(images/gallery/card-1.webp)">
         <img src="images/gallery/card-1.webp"
              alt="Dagestan Travel: поиск жилья" loading="lazy">
       </div>
 
-      <div class="gallery__photo">
+      <div class="gallery__photo" style="--gallery-image-fill: url(images/gallery/card-2.webp)">
         <img src="images/gallery/card-2.webp"
              alt="Корзина в интерфейсе Yandex DataLens" loading="lazy">
       </div>
@@ -391,6 +400,12 @@
       Посмотреть ещё
     </button>
   </div>
+  <dialog class="gallery__viewer" aria-label="Просмотр концепта">
+    <form method="dialog">
+      <button type="submit" class="gallery__viewer-close" autofocus>Закрыть</button>
+    </form>
+    <img alt="">
+  </dialog>
 </section>
 
 
@@ -486,6 +501,6 @@
     </div>
   </section>
 
-  <script src="js/main.js?v=20261101-2"></script>
+  <script src="js/main.js?v=20261201-6"></script>
 </body>
 </html>
