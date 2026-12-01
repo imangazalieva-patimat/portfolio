@@ -412,6 +412,7 @@
       covers.appendChild(copy);
     });
 
+    var firstCopy = covers.children[cards.length];
     var viewer = inner.parentElement.querySelector('.gallery__viewer');
 
     var mobileGallery = window.matchMedia('(max-width: 639px)');
@@ -440,44 +441,66 @@
     window.addEventListener('pointerup', releaseGalleryPointer, true);
     window.addEventListener('pointercancel', releaseGalleryPointer, true);
 
-    function advanceMobileGallery() {
+    var lastFrameTime = null;
+    var pendingScroll = 0;
+    var lastScroll = null;
+
+    function advanceMobileGallery(now) {
+      window.requestAnimationFrame(advanceMobileGallery);
+
       if (
         !mobileGallery.matches || (viewer && viewer.open) ||
         isTouchingGallery || activePointer !== null
-      ) return;
-
-      var current = covers.scrollLeft;
-      var end = covers.scrollWidth - covers.clientWidth;
-      if (end <= 2 || !cards.length) return;
-
-      if (current >= end - 2) {
-        covers.scrollLeft = 0;
+      ) {
+        lastFrameTime = null;
+        pendingScroll = 0;
+        lastScroll = null;
         return;
       }
 
-      var origin = cards[0].offsetLeft;
-      var next = cards.find(function (card) {
-        return card.offsetLeft - origin > current + 2;
-      });
-      var target = next ? Math.min(next.offsetLeft - origin, end) : end;
-      covers.scrollTo({ left: target, behavior: 'smooth' });
+      var current = covers.scrollLeft;
+      var elapsed = lastFrameTime === null ? 0 : Math.min(now - lastFrameTime, 50);
+      lastFrameTime = now;
+
+      // Preserve the browser's native momentum after a swipe.
+      if (lastScroll !== null && Math.abs(current - lastScroll) > 0.5) {
+        lastScroll = current;
+        pendingScroll = 0;
+        return;
+      }
+
+      lastScroll = current;
+      if (!firstCopy) return;
+      var loopWidth = firstCopy.offsetLeft - cards[0].offsetLeft;
+      if (loopWidth <= 0) return;
+
+      pendingScroll += elapsed * 0.032;
+      var distance = Math.floor(pendingScroll);
+      if (!distance) return;
+      pendingScroll -= distance;
+
+      covers.scrollLeft = (current + distance) % loopWidth;
+      lastScroll = covers.scrollLeft;
     }
 
     if (viewer && typeof viewer.showModal === 'function') {
       var viewerImage = viewer.querySelector('img');
       var activeInspectButton;
 
-      cards.forEach(function (card) {
-        var image = card.querySelector('.gallery__image--preview') || card.querySelector('img');
+      Array.from(covers.children).forEach(function (card, index) {
+        var original = cards[index % cards.length];
+        var isCopy = original !== card;
+        var image = original.querySelector('.gallery__image--preview') || original.querySelector('img');
         var inspectButton = document.createElement('button');
         inspectButton.type = 'button';
         inspectButton.className = 'gallery__inspect';
         inspectButton.setAttribute('aria-label', 'Увеличить: ' + image.alt);
         inspectButton.setAttribute('aria-haspopup', 'dialog');
+        if (isCopy) inspectButton.tabIndex = -1;
         card.appendChild(inspectButton);
 
         inspectButton.addEventListener('click', function () {
-          activeInspectButton = inspectButton;
+          activeInspectButton = isCopy ? null : inspectButton;
           viewerImage.src = image.currentSrc || image.src;
           viewerImage.alt = image.alt;
           viewer.showModal();
@@ -506,7 +529,7 @@
       covers.setAttribute('tabindex', '-1');
       covers.focus({ preventScroll: true });
 
-      window.setInterval(advanceMobileGallery, 4000);
+      window.requestAnimationFrame(advanceMobileGallery);
 
       if (reducedMotion.matches || mobileGallery.matches) return;
 

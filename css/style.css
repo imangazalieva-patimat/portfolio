@@ -1531,8 +1531,6 @@ body {
     gap: 12px;
     padding: 4px var(--content-px) 20px;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--content-px);
   }
 
   .gallery__inner.is-open .gallery__photo {
@@ -1542,8 +1540,11 @@ body {
     width: max-content;
     max-width: var(--gallery-card-max-width);
     padding: var(--gallery-card-padding);
-    scroll-snap-align: start;
     box-shadow: 0 6px 16px rgb(0 0 0 / 10%);
+  }
+
+  .gallery__inner.is-open .gallery__photo--dup {
+    display: block;
   }
 
   .gallery__inner.is-open .gallery__photo::before {
