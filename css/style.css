@@ -1463,11 +1463,9 @@ body {
   width: min(94vw, 760px);
   max-height: 94dvh;
   margin: auto;
-  padding: 12px;
-  color: #1e1e1e;
-  background: white;
+  padding: 0;
+  background: transparent;
   border: 0;
-  border-radius: 20px;
 }
 
 .gallery__viewer::backdrop {
@@ -1491,19 +1489,28 @@ body {
 }
 
 .gallery__viewer-close {
-  padding: 8px 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   color: white;
-  background: #1e1e1e;
+  background: rgb(0 0 0 / 35%);
   border: 0;
-  border-radius: 100px;
-}
-
-.gallery__viewer-close {
-  min-height: 44px;
+  border-radius: 50%;
   cursor: pointer;
 }
 
+.gallery__viewer-close:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+
 @media (max-width: 639px) {
+  .gallery {
+    padding-bottom: 20px;
+  }
+
   .gallery__covers {
     transform: scale(calc(0.8 * min(680px, 92vw) / 680px));
   }
@@ -2334,6 +2341,10 @@ body {
   /* ── Skills — вкладки ── */
   .pd-skills {
     padding: 48px 20px;
+  }
+
+  .gallery + .pd-skills {
+    padding-top: 16px;
   }
 
   .pd-skills__title {

@@ -416,32 +416,34 @@
 
     var mobileGallery = window.matchMedia('(max-width: 639px)');
     var activePointer = null;
-    var resumeAfter = 0;
+    var isTouchingGallery = false;
 
-    function pauseGalleryAutoplay() {
-      resumeAfter = Date.now() + 5000;
+    covers.addEventListener('touchstart', function () {
+      isTouchingGallery = true;
+    }, { passive: true });
+
+    function releaseGalleryTouch(event) {
+      if (!event.touches.length) isTouchingGallery = false;
     }
 
+    window.addEventListener('touchend', releaseGalleryTouch, { capture: true, passive: true });
+    window.addEventListener('touchcancel', releaseGalleryTouch, { capture: true, passive: true });
+
     covers.addEventListener('pointerdown', function (event) {
-      activePointer = event.pointerId;
-      pauseGalleryAutoplay();
+      if (event.pointerType !== 'touch') activePointer = event.pointerId;
     });
 
     function releaseGalleryPointer(event) {
-      if (event.pointerId !== activePointer) return;
-      activePointer = null;
-      pauseGalleryAutoplay();
+      if (event.pointerId === activePointer) activePointer = null;
     }
 
-    window.addEventListener('pointerup', releaseGalleryPointer);
-    window.addEventListener('pointercancel', releaseGalleryPointer);
-    covers.addEventListener('wheel', pauseGalleryAutoplay, { passive: true });
-    covers.addEventListener('keydown', pauseGalleryAutoplay);
+    window.addEventListener('pointerup', releaseGalleryPointer, true);
+    window.addEventListener('pointercancel', releaseGalleryPointer, true);
 
     function advanceMobileGallery() {
       if (
-        !mobileGallery.matches || reducedMotion.matches || document.hidden ||
-        (viewer && viewer.open) || activePointer !== null || Date.now() < resumeAfter
+        !mobileGallery.matches || (viewer && viewer.open) ||
+        isTouchingGallery || activePointer !== null
       ) return;
 
       var current = covers.scrollLeft;
@@ -483,7 +485,6 @@
       });
 
       viewer.addEventListener('close', function () {
-        pauseGalleryAutoplay();
         if (activeInspectButton) activeInspectButton.focus({ preventScroll: true });
       });
     }
